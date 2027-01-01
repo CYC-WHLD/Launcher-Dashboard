@@ -47,7 +47,7 @@
 - 建立伺服器圖示選擇器中的基岩圖片須為透明背景 PNG；玩家平台基岩方塊圖示保留透明背景及原始比例。
 - 備份存於配置根目錄 `備份檔案/`，清單讀取時建立目錄。ZIP 只收錄 `server.properties` 的 `level-name` 指定世界目錄及其維度子目錄；canonical path 必須留在伺服器根目錄內。運行中備份執行 `save-off`、`save-all flush`，完成或失敗皆恢復 `save-on`。
 - 備份可原地改名並保留副檔名。預設 ZIP 命名 `<server_id>_YYYYMMDD.zip`；目前後端只建立 ZIP，未接通的壓縮格式不得宣稱可用。每個備份、模組、資料包及排程項目用獨立卡片呈現。
-- `server.properties` 載入值或切換配置時同步草稿；需重啟欄位標示清楚。Mods 與 datapacks 由各自配置根目錄載入。
+- `server.properties` 載入值或切換配置時同步草稿；需重啟欄位標示清楚。表單以可用卡片寬度決定雙欄或單欄，輸入框填滿欄寬且不得擠成窄條。Mods 與 datapacks 由各自配置根目錄載入。
 - 桌面應用程式名稱為 `Launcher Dashboard`。WebView 固定存於 `%LOCALAPPDATA%/Class08/Dashboard/WebView`，跨更新保留既有配置、排程、版面、主題與字級偏好。
 - 桌面 EXE、啟動視窗使用 `class08-white-eight.png`；側欄品牌依主題切換，暗色用白色 8、亮色用透明黑色 8。版本標籤暗色為白字白框，亮色為黑字深色框。`desktop/icon.ico` 以 256px 圖層優先，並內嵌 16、24、32、48、64、128px 縮圖圖層。
 - 版本格式 `v.YYMD.當天版次.總累加版本`，數字不補零。版本由 `frontend/version.json` 管理；釋出前執行 `npm run release:version`，一般建置不得遞增。

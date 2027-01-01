@@ -4,10 +4,10 @@ Minecraft 伺服器管理桌面程式。此公開倉庫包含完整原始碼，�
 
 ## 下載
 
-- [直接下載目前版本 v.2712.11.24（Windows EXE）](https://github.com/CYC-WHLD/Launcher-Dashboard/releases/download/v.2712.11.24/Launcher.Dashboard.exe)
-- [下載完整專案原始碼與釋出檔（ZIP）](https://github.com/CYC-WHLD/Launcher-Dashboard/archive/refs/tags/v.2712.11.24.zip)
+- [直接下載目前版本 v.2712.12.25（Windows EXE）](https://github.com/CYC-WHLD/Launcher-Dashboard/releases/download/v.2712.12.25/Launcher.Dashboard.exe)
+- [下載完整專案原始碼與釋出檔（ZIP）](https://github.com/CYC-WHLD/Launcher-Dashboard/archive/refs/tags/v.2712.12.25.zip)
 
-也可以從 GitHub 頁面選擇 **Code → Download ZIP** 取得目前專案快照。EXE 原始檔位於 `releases/20270102/v.2712.11.24/Launcher Dashboard.exe`。
+也可以從 GitHub 頁面選擇 **Code → Download ZIP** 取得目前專案快照。EXE 原始檔位於 `releases/20270102/v.2712.12.25/Launcher Dashboard.exe`。
 
 ## 從原始碼建置（Windows）
 
