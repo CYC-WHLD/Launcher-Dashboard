@@ -332,8 +332,12 @@ body {
   background: var(--color-surface-raised);
 }
 .mc-profile-tools-grid {
+  --mc-icon-slot-transfer: 3.375rem;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 2fr));
+  grid-template-columns:
+    minmax(0, calc(33.333% - 0.5rem - var(--mc-icon-slot-transfer)))
+    minmax(0, calc(33.333% - 0.5rem))
+    minmax(0, calc(33.333% - 0.5rem + var(--mc-icon-slot-transfer)));
   align-items: start;
   gap: 0.75rem;
 }
@@ -367,7 +371,7 @@ body {
 }
 .mc-server-icon-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
 }
 .mc-server-icon-option {
@@ -1736,7 +1740,7 @@ select:not(.mc-schedule-time select):focus-visible {
 @media (max-width: 760px) {
   .mc-profile-tools-grid { grid-template-columns: 1fr; }
   .mc-server-config-stack, .mc-server-creator, .mc-server-schedule-stack { grid-column: auto; grid-row: auto; }
-  .mc-server-icon-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mc-server-icon-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mc-schedules-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 761px) and (max-width: 1100px) {

@@ -227,10 +227,12 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPa
   const [whitelistPlayers, setWhitelistPlayers] = useState('')
   const iconChoices = [
     { id: 'grass', label: '草方塊', src: '/server-icons/grass-block.png' },
+    { id: 'bedrock', label: '基岩', src: '/server-icons/bedrock.png' },
     { id: 'diamond-pickaxe', label: '鑽石鎬', src: '/server-icons/diamond-pickaxe.png' },
     { id: 'diamond', label: '鑽石', src: '/server-icons/diamond.png' },
-    { id: 'bedrock', label: '基岩', src: '/server-icons/bedrock.png' },
-    { id: 'obsidian', label: '黑曜石', src: '/server-icons/obsidian.png' },
+    { id: 'creeper', label: '苦力怕', src: '/server-icons/creeper.png' },
+    { id: 'diamond-block', label: '鑽石方塊', src: '/server-icons/diamond-block.png' },
+    { id: 'tnt', label: 'TNT', src: '/server-icons/tnt.png' },
   ]
   const [selectedIcon, setSelectedIcon] = useState('grass')
   const [uploadedIcon, setUploadedIcon] = useState<{ preview: string; pngBase64: string } | null>(null)
