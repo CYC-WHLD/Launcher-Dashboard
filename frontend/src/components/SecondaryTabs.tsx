@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
+  AlarmClock,
   AlignJustify,
   Archive,
   Ban,
@@ -173,6 +174,14 @@ export function SettingsHubView({
   )
 }
 
+function InfoHint({ text }: { text: string }) {
+  return (
+    <span className="mc-info-hint" tabIndex={0} role="img" aria-label={text} data-tooltip={text}>
+      <AlarmClock size={15} aria-hidden="true" />
+    </span>
+  )
+}
+
 /* ---------- 1. Server Runtime Config ---------- */
 function imageAsPngBase64(source: string | File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -255,7 +264,6 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPa
     event.preventDefault()
     if (!root.trim() || !directoryName.trim() || !gameVersion || !eulaAccepted || createBusy || minRamGb < 1 || maxRamGb < minRamGb || maxRamGb > 512) return
     const lines = whitelistPlayers.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
-    if (whitelistEnabled && lines.length === 0) { setCreateMessage('白名單已開啟，請至少輸入一位玩家名稱或 UUID。'); return }
     const option = options.find((item) => item.game === gameVersion)
     setCreateBusy(true); setCreateMessage('正在下載並建立伺服器…')
     try {
@@ -291,10 +299,12 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPa
             onChange={(event) => { setRoot(event.target.value); setRequiredHint(false) }} placeholder="C:\\SERVER" required />
           {requiredHint && <span className="mc-required-tooltip" role="alert"><AlertTriangle size={16} /> 請填寫這個欄位。</span>}
         </label>
+      <div className="mc-scan-action-row">
         <button type="submit" className="btn btn-xs mc-scan-button" disabled={busy}>{busy ? '掃描中' : '掃描目錄'}</button>
+        <InfoHint text="僅掃描此目錄下一層內含 server.properties 的伺服器配置。" />
+      </div>
         {scanMessage && <p role="status" className="mc-field-notice">{scanMessage}</p>}
       </form>
-      <div className="card-body pt-0 text-sm mc-muted">僅掃描此目錄下一層內含 server.properties 的伺服器配置。</div>
       </section>
       {serverConfigPanel}
     </div>
@@ -339,12 +349,12 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPa
           <legend className="text-sm">伺服器圖示</legend>
           <div className="mc-server-icon-grid">
             {iconChoices.map((choice) => <button type="button" key={choice.id} className="mc-server-icon-option" aria-pressed={!uploadedIcon && selectedIcon === choice.id}
+              aria-label={choice.label} title={choice.label}
               onClick={() => { setSelectedIcon(choice.id); setUploadedIcon(null) }}>
-              <img src={choice.src} alt="" /><span>{choice.label}</span>
+              <img src={choice.src} alt="" />
             </button>)}
-            <label className="mc-server-icon-option mc-server-icon-upload" data-selected={Boolean(uploadedIcon)}>
+            <label className="mc-server-icon-option mc-server-icon-upload" data-selected={Boolean(uploadedIcon)} aria-label="上傳伺服器圖示" title="上傳圖示">
               {uploadedIcon ? <img src={uploadedIcon.preview} alt="上傳圖示預覽" /> : <Upload size={24} aria-hidden="true" />}
-              <span>{uploadedIcon ? '已上傳' : '上傳圖示'}</span>
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={async (event) => {
                 const file = event.target.files?.[0]
                 if (!file) return
@@ -361,11 +371,10 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPa
         <fieldset className="mc-create-whitelist">
           <legend className="text-sm">白名單</legend>
           <label className="flex items-center gap-xs text-sm"><input type="checkbox" checked={whitelistEnabled} onChange={(event) => { setWhitelistTouched(true); setWhitelistEnabled(event.target.checked) }} /> 建立時啟用白名單</label>
-          <p className="text-xs mc-muted">預設依 Minecraft 版本設定：26.3 以上開啟，較舊版本關閉；可自行切換。</p>
-          {whitelistEnabled && <label className="text-sm">玩家 ID（名稱）或 UUID（每行一位；也可填「名稱,UUID」）
+          <div className="mc-hint-row"><span className="text-xs mc-muted">預設依 Minecraft 版本設定</span><InfoHint text="Minecraft 26.3 以上預設開啟白名單；較舊版本預設關閉。你可以自行切換。" /></div>
+          {whitelistEnabled && <label className="text-sm">玩家 ID 或 UUID（每行一位）
             <textarea className="input mc-mono" rows={3} value={whitelistPlayers} onChange={(event) => setWhitelistPlayers(event.target.value)} placeholder={'Steve\n00000000-0000-0000-0000-000000000000'} />
           </label>}
-          {whitelistEnabled && <p className="text-xs mc-muted">單填玩家名稱會查詢 Mojang UUID；填 UUID 會查詢玩家名稱。至少需要一位玩家。</p>}
         </fieldset>
         <label className="text-sm">Java 執行檔路徑
           <input className="input mc-mono" value={javaPath} onChange={(event) => setJavaPath(event.target.value)} placeholder="java 或完整路徑" />
@@ -412,9 +421,6 @@ function ServerConfigPanel({
             onClick={() => document.getElementById('server-config-section')?.scrollIntoView({ behavior: 'smooth' })}>
             <FolderCog size={14} /> 伺服器配置
           </button>
-          <p className="card-description">
-            自由調整最小／最大記憶體、根目錄、Java 執行檔、核心 JAR 與額外 JVM 參數。
-          </p>
         </header>
           <div className="card-body mc-properties-grid mc-config-grid">
           <label className="mc-item-card">
@@ -664,8 +670,9 @@ function PropertiesPanel({
           ) : (
             <div className="flex flex-col gap-xs">
               <textarea
-                className="input mc-mono"
-                rows={14}
+                className="input mc-mono mc-properties-raw-text"
+                rows={Math.max(14, rawText.split(/\r?\n/).length)}
+                wrap="off"
                 value={rawText}
                 onChange={(e) => handleRawChange(e.target.value)}
               />
@@ -711,14 +718,20 @@ function normalizeScheduleTime(value: string): string | null {
 function ScheduleTimeFields({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const [hours = '', minutes = ''] = value.split(':')
   const digits = (input: string) => input.replace(/[^0-9]/g, '').slice(0, 2)
+  const padSingleDigit = (part: 'hours' | 'minutes') => {
+    const current = part === 'hours' ? hours : minutes
+    if (!/^\d$/.test(current)) return
+    const next = `0${current}`
+    onChange(part === 'hours' ? `${next}:${minutes}` : `${hours}:${next}`)
+  }
   return <div className="mc-schedule-time-fields">
     <input className="input mc-mono" type="text" inputMode="numeric" aria-label="小時，24 小時制" title="24 小時制，00–23 時"
-      placeholder="hh" maxLength={2} required pattern="([01][0-9]|2[0-3])"
-      value={hours} onChange={(event) => onChange(`${digits(event.target.value)}:${minutes}`)} />
+      placeholder="時" maxLength={2} required pattern="([01][0-9]|2[0-3])"
+      value={hours} onChange={(event) => onChange(`${digits(event.target.value)}:${minutes}`)} onBlur={() => padSingleDigit('hours')} />
     <span aria-hidden="true">:</span>
     <input className="input mc-mono" type="text" inputMode="numeric" aria-label="分鐘"
-      placeholder="mm" maxLength={2} required pattern="[0-5][0-9]"
-      value={minutes} onChange={(event) => onChange(`${hours}:${digits(event.target.value)}`)} />
+      placeholder="分" maxLength={2} required pattern="[0-5][0-9]"
+      value={minutes} onChange={(event) => onChange(`${hours}:${digits(event.target.value)}`)} onBlur={() => padSingleDigit('minutes')} />
   </div>
 }
 
@@ -857,7 +870,7 @@ function SchedulesPanel({
               onClick={() => setDraft([...schedules].sort((a, b) => a.time.localeCompare(b.time)))}>
               調整清單
             </button>
-          ) : <div className="mc-badge-row">
+          ) : <div className="mc-badge-row mc-schedule-edit-actions">
             <button type="button" className="btn btn-xs btn-quiet" onClick={() => setDraft(null)}>取消</button>
             <button type="button" className="btn btn-xs btn-primary" onClick={() => {
               if (draft.some((item) => !normalizeScheduleTime(item.time))) {

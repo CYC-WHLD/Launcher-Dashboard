@@ -184,9 +184,6 @@ pub fn create(request: CreateServerRequest) -> io::Result<PathBuf> {
     if request.min_ram_gb == 0 || request.max_ram_gb < request.min_ram_gb || request.max_ram_gb > 512 {
         return Err(invalid("初始記憶體設定無效，最大值須大於等於最小值且不超過 512 GB"));
     }
-    if request.whitelist_enabled && request.whitelist_players.iter().all(|line| line.trim().is_empty()) {
-        return Err(invalid("白名單已開啟，請至少輸入一位玩家的名稱或 UUID"));
-    }
     let parent = Path::new(&request.parent_dir).canonicalize()?;
     if !parent.is_dir() { return Err(invalid("父資料夾無效")); }
     let destination = parent.join(&request.directory_name);
