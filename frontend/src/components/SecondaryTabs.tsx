@@ -142,8 +142,8 @@ export function SettingsHubView({
         <div className="mc-server-settings-layout">
           <ProfileScanner onScan={onScanProfiles} onCreateServer={onCreateServer}
             serverConfigPanel={<ServerConfigPanel config={runtimeConfig} onSave={onSaveRuntimeConfig} />}
-            schedulesPanel={<SchedulesPanel schedules={schedules} onToggle={onToggleSchedule} onAdd={onAddSchedule}
-              onDelete={onDeleteSchedule} onSaveOrder={onSaveScheduleOrder} />} />
+            schedulesPanel={<div className="mc-server-schedule-stack"><SchedulesPanel schedules={schedules} onToggle={onToggleSchedule} onAdd={onAddSchedule}
+              onDelete={onDeleteSchedule} onSaveOrder={onSaveScheduleOrder} /></div>} />
         </div>
       )}
 
@@ -296,9 +296,8 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPa
       </section>
       {serverConfigPanel}
     </div>
-    <div className="mc-server-creation-stack">
     <section className="card mc-server-creator">
-      <header className="card-header"><h3 className="card-title flex items-center gap-xs"><Server size={18} /> 建立伺服器</h3></header>
+      <header className="card-header"><h3 className="card-title flex items-center gap-xs mc-server-creator-title"><Server size={18} /> 建立伺服器</h3></header>
       <form className="card-body flex flex-col gap-sm mc-create-server-form" onSubmit={create}>
         <label className="text-sm">伺服器父目錄
           <input className="input mc-mono" value={root} onChange={(event) => setRoot(event.target.value)} placeholder="C:\\SERVER" required />
@@ -379,7 +378,6 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPa
       </form>
     </section>
     {schedulesPanel}
-    </div>
   </div>
 }
 
