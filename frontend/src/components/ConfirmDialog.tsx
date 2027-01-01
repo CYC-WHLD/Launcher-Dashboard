@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { StyledDropdown } from './StyledDropdown'
 
 export interface ConfirmRequest {
   title: string
@@ -96,10 +97,8 @@ export function ConfirmDialog({ request, onClose }: ConfirmDialogProps) {
             {request.backupBaseName && (
               <label className="flex flex-col gap-xs">
                 <span className="text-sm mc-muted">壓縮格式</span>
-                <select className="select" value={format} onChange={(e) => setFormat(e.target.value as 'zip' | 'tar.gz')}>
-                  <option value="zip">ZIP（預設）</option>
-                  <option value="tar.gz">TAR.GZ</option>
-                </select>
+                <StyledDropdown className="select" value={format} onChange={(next) => setFormat(next as 'zip' | 'tar.gz')}
+                  options={[{ value: 'zip', label: 'ZIP（預設）' }, { value: 'tar.gz', label: 'TAR.GZ' }]} />
                 <span className="mc-mono text-xs mc-muted">{request.backupBaseName}.{format}</span>
               </label>
             )}

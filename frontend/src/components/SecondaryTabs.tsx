@@ -40,6 +40,7 @@ import {
   User,
 } from 'lucide-react'
 import { exportRowsToSafeCsv, fetchServerCatalog, type CreateServerRequest, type ServerCatalog, type ServerLoader } from '../api/client'
+import { StyledDropdown } from './StyledDropdown'
 import type {
   AuditLogItem,
   BackupItem,
@@ -140,9 +141,9 @@ export function SettingsHubView({
       {subTab === 'server_config' && (
         <div className="mc-server-settings-layout">
           <ProfileScanner onScan={onScanProfiles} onCreateServer={onCreateServer}
-            serverConfigPanel={<ServerConfigPanel config={runtimeConfig} onSave={onSaveRuntimeConfig} />} />
-          <SchedulesPanel schedules={schedules} onToggle={onToggleSchedule} onAdd={onAddSchedule}
-            onDelete={onDeleteSchedule} onSaveOrder={onSaveScheduleOrder} />
+            serverConfigPanel={<ServerConfigPanel config={runtimeConfig} onSave={onSaveRuntimeConfig} />}
+            schedulesPanel={<SchedulesPanel schedules={schedules} onToggle={onToggleSchedule} onAdd={onAddSchedule}
+              onDelete={onDeleteSchedule} onSaveOrder={onSaveScheduleOrder} />} />
         </div>
       )}
 
@@ -200,10 +201,11 @@ function minecraftWhitelistDefault(gameVersion: string): boolean {
   return major > 26 || (major === 26 && minor >= 3)
 }
 
-function ProfileScanner({ onScan, onCreateServer, serverConfigPanel }: {
+function ProfileScanner({ onScan, onCreateServer, serverConfigPanel, schedulesPanel }: {
   onScan: (root: string) => Promise<number>
   onCreateServer: (request: CreateServerRequest) => Promise<number>
   serverConfigPanel: ReactNode
+  schedulesPanel: ReactNode
 }) {
   const [root, setRoot] = useState(() => { try { return localStorage.getItem('mc-profile-parent') ?? '' } catch { return '' } })
   const [scanMessage, setScanMessage] = useState('')
@@ -294,6 +296,7 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel }: {
       </section>
       {serverConfigPanel}
     </div>
+    <div className="mc-server-creation-stack">
     <section className="card mc-server-creator">
       <header className="card-header"><h3 className="card-title flex items-center gap-xs"><Server size={18} /> 建立伺服器</h3></header>
       <form className="card-body flex flex-col gap-sm mc-create-server-form" onSubmit={create}>
@@ -305,14 +308,14 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel }: {
         </label>
         <div className="mc-properties-grid">
           <label className="text-sm">核心
-            <span className="mc-create-select"><select className="input" value={loader} onChange={(event) => setLoader(event.target.value as ServerLoader)}>
-              <option value="vanilla">原版</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option>
-            </select><ChevronDown size={16} aria-hidden="true" /></span>
+            <span className="mc-create-select"><StyledDropdown className="input" value={loader} onChange={(next) => setLoader(next as ServerLoader)} options={[
+              { value: 'vanilla', label: '原版' }, { value: 'fabric', label: 'Fabric' }, { value: 'forge', label: 'Forge' },
+              { value: 'neoforge', label: 'NeoForge' }, { value: 'quilt', label: 'Quilt' },
+            ]} /></span>
           </label>
           <label className="text-sm">Minecraft 版本
-            <span className="mc-create-select"><select className="input mc-mono" value={gameVersion} onChange={(event) => setGameVersion(event.target.value)} disabled={!catalog || !options.length}>
-              {options.map((option) => <option value={option.game} key={option.game}>{option.game}</option>)}
-            </select><ChevronDown size={16} aria-hidden="true" /></span>
+            <span className="mc-create-select"><StyledDropdown className="input mc-mono" value={gameVersion} onChange={setGameVersion} disabled={!catalog || !options.length}
+              options={options.map((option) => ({ value: option.game, label: option.game }))} /></span>
           </label>
         </div>
         {loader !== 'vanilla' && <p className="text-xs mc-muted">{options.find((option) => option.game === gameVersion)?.loader
@@ -375,6 +378,8 @@ function ProfileScanner({ onScan, onCreateServer, serverConfigPanel }: {
         <button type="submit" className="btn btn-sm btn-primary" disabled={createBusy || !catalog || !eulaAccepted || minRamGb < 1 || maxRamGb < minRamGb || maxRamGb > 512}>{createBusy ? '建立中…' : '下載並建立'}</button>
       </form>
     </section>
+    {schedulesPanel}
+    </div>
   </div>
 }
 
@@ -813,14 +818,8 @@ function SchedulesPanel({
           </div>
           <label className="mc-item-card mc-schedule-action">
             <span className="text-sm mc-schedule-label">動作</span>
-            <select
-              className="select"
-              value={action}
-              onChange={(e) => setAction(e.target.value as ScheduleItem['action'])}
-            >
-              <option value="start">啟動</option>
-              <option value="stop">倒數關閉</option>
-            </select>
+            <StyledDropdown className="select" value={action} onChange={(next) => setAction(next as ScheduleItem['action'])}
+              options={[{ value: 'start', label: '啟動' }, { value: 'stop', label: '倒數關閉' }]} />
           </label>
           <label className="mc-item-card">
             <span className="text-sm mc-schedule-label">倒數廣播（分鐘）</span>
